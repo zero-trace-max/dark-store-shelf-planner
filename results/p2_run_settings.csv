@@ -1,0 +1,8 @@
+,0
+n_days,28.0
+train_days,21.0
+test_days,7.0
+orders,97442.0
+products_per_order,2.77
+handle_s,13.62
+move_s,90.0

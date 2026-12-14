@@ -1,0 +1,4 @@
+plan,picker_hours,mean_fulfil,p95,late_pct
+10 pickers all day,240.0,81.81,165.07,2.76
+Pickers by time of day,154.0,77.93,140.63,0.78
+7 pickers all day,168.0,291.09,989.88,17.12

@@ -1,0 +1,16 @@
+pickers,policy,mean_fulfil,p95,late_pct,queue,util,moves
+10,ABC (fixed),81.81,165.07,2.76,6.35,0.31,0.0
+10,Optimised fixed,82.31,166.57,2.8,6.58,0.31,0.0
+10,"Dynamic, moved by pickers",82.49,167.22,2.82,6.73,0.32,19.86
+10,"Dynamic, inventory team",82.42,166.98,2.82,6.67,0.31,23.29
+10,Lull-time moves,82.32,166.66,2.79,6.6,0.31,5.0
+7,ABC (fixed),291.09,989.88,17.12,215.63,0.45,0.0
+7,Optimised fixed,294.54,1000.36,17.26,218.82,0.45,0.0
+7,"Dynamic, moved by pickers",296.95,1006.87,17.37,221.19,0.45,13.71
+7,"Dynamic, inventory team",296.45,1006.79,17.35,220.69,0.45,23.29
+7,Lull-time moves,294.37,999.54,17.24,218.65,0.45,5.0
+14,ABC (fixed),75.62,136.87,0.57,0.16,0.22,0.0
+14,Optimised fixed,75.88,136.49,0.54,0.16,0.22,0.0
+14,"Dynamic, moved by pickers",75.95,136.61,0.54,0.2,0.23,23.29
+14,"Dynamic, inventory team",75.92,136.6,0.54,0.17,0.22,23.29
+14,Lull-time moves,75.89,136.48,0.54,0.16,0.22,5.0

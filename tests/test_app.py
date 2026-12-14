@@ -12,7 +12,7 @@ APP = str(ROOT / "streamlit_app.py")
 def test_app_renders():
     at = AppTest.from_file(APP, default_timeout=180).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 5
+    assert len(at.tabs) == 6
 
 
 def test_try_it_yourself_controls():

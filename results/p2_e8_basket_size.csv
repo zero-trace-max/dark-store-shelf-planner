@@ -1,0 +1,10 @@
+products_per_order,policy,mean_fulfil,late_pct,moves
+2.28,ABC (fixed),67.33,0.37,0.0
+2.28,Lull-time moves,67.36,0.37,4.14
+2.28,Random,210.35,10.96,0.0
+2.77,ABC (fixed),81.81,2.76,0.0
+2.77,Lull-time moves,81.9,2.78,7.14
+2.77,Random,266.6,18.55,0.0
+3.26,ABC (fixed),105.05,7.45,0.0
+3.26,Lull-time moves,105.09,7.45,9.14
+3.26,Random,427.24,29.0,0.0

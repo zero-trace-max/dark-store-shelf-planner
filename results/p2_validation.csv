@@ -1,0 +1,7 @@
+check,field,model
+Time for a 1-item order (picking),about 30 s (Zepto),28 s
+Extra time per item,about 20 s (Blinkit),20 s
+Longest orders (picking),3 to 4 min (Zepto),4.3 min (99% under 2.6 min)
+Orders on a normal day,"2,500 to 3,000 (Zepto), avg 3,000 (Blinkit)","3,037"
+Share of orders 6-10 am + 6-10 pm,6-10 am and 6-10 pm (both stores),55% of orders in 8 of 24 hours
+Pickers keep up at peak,no slowing at peak (Blinkit),2.8% of orders over 3 min with 10 pickers

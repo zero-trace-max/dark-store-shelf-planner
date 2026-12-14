@@ -4,7 +4,8 @@ Final year project, RV College of Engineering, Bengaluru
 Centre of Excellence for Logistics and Supply Chain Management, Dept. of IEM.
 Raghav Mahawar (1RV23ME086) and Naman Manoj Jain (1RV23EC083). Mentor: Dr M N Vijaya Kumar.
 
-One page, five tabs. Simulation code lives in core/, cached data access in ui/data.py.
+One page, six tabs. Simulation code lives in core/, cached data access in ui/data.py.
+Phase 2 tables (results/p2_*.csv) come from phase2/run_phase2.py in the project code.
 """
 import numpy as np
 import pandas as pd
@@ -64,10 +65,11 @@ st.title("Should a dark store move its shelves during the day?")
 st.markdown(
     f'<div class="answer"><b>No.</b> We simulated a 10-minute-delivery dark store for 84 days. Moving products around '
     f'as demand changed made orders <b>{moving.vs_best_static_pct:.0f}% slower</b> than keeping a well-planned layout fixed, '
-    f'because the same workers who pick orders have to do the moving.</div>', unsafe_allow_html=True)
+    f'because the same workers who pick orders have to do the moving. In Phase 2 we rebuilt the store from two '
+    f'Bengaluru dark stores and got the same answer.</div>', unsafe_allow_html=True)
 
-tab_answer, tab_try, tab_why, tab_tough, tab_about = st.tabs(
-    ["The answer", "Try it yourself", "Why it happens", "Busy and rainy days", "About the study"])
+tab_answer, tab_try, tab_why, tab_tough, tab_p2, tab_about = st.tabs(
+    ["The answer", "Try it yourself", "Why it happens", "Busy and rainy days", "Phase 2: real stores", "About the study"])
 
 # ---------------------------------------------------------------- The answer
 with tab_answer:
@@ -191,6 +193,71 @@ with tab_tough:
     c2.metric("Rain days, moving stock", f"{e5.loc[('dynamic_forecast', True), 'mean_fulfil']:.0f} s", border=True)
     st.caption("Rain brings more orders. The fixed layout still copes better.")
 
+
+# ---------------------------------------------------------------- Phase 2: real stores
+with tab_p2:
+    st.write("We visited a Zepto store in central Bengaluru and a Blinkit store in Basavanagudi, checked public Zepto and "
+             "Blinkit product data against what they told us, and rebuilt the model at full size: 6,000 products, "
+             "20 aisles, 7-shelf racks, 3,000 orders a day, 24 hours. Then we ran every test again.")
+    p = csv("p2_e1_policy_summary").set_index("policy")
+    abc, rnd = p.loc["ABC (fixed)"], p.loc["Random"]
+    moving_keys = ["Dynamic, moved by pickers", "Dynamic, inventory team", "Lull-time moves", "Overnight moves"]
+    best_move = min(moving_keys, key=lambda k: p.loc[k, "mean_fulfil"])
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Fast sellers near the desk", f"{abc.mean_fulfil:.0f} s", f"{abc.late_pct:.1f}% orders late",
+              delta_color="off", delta_arrow="off", border=True)
+    c2.metric("Best way of moving stock", f"{p.loc[best_move, 'mean_fulfil']:.0f} s", "no faster",
+              delta_color="off", delta_arrow="off", border=True)
+    c3.metric("Random shelves", f"{rnd.mean_fulfil:.0f} s", f"{rnd.late_pct:.1f}% orders late",
+              delta_color="off", delta_arrow="off", border=True)
+    names = {"Random": "Random shelves", "ABC (fixed)": "Fast sellers near desk", "Optimised fixed": "Optimised fixed layout",
+             "Dynamic, moved by pickers": "Move stock: pickers", "Dynamic, inventory team": "Move stock: inventory team",
+             "Lull-time moves": "Move stock: afternoon lull", "Overnight moves": "Move stock overnight"}
+    order = sorted(names, key=lambda k: -p.loc[k, "mean_fulfil"])
+    colour = {k: RED for k in moving_keys}
+    colour["ABC (fixed)"] = GREEN
+    fig = go.Figure(go.Bar(y=[names[k] for k in order], x=[p.loc[k, "mean_fulfil"] for k in order], orientation="h",
+                           marker_color=[colour.get(k, GREY) for k in order],
+                           text=[f"{p.loc[k, 'mean_fulfil']:.0f} s" for k in order], textposition="outside", cliponaxis=False))
+    target_line(fig, horizontal=False)
+    fig.update_xaxes(range=[0, 300])
+    chart(fig, 340, xtitle="seconds per order, 7 test days, 10 pickers")
+
+    st.subheader("Staffing matters more than shelves")
+    st7 = csv("p2_e7_staffing_summary").set_index(["pickers", "policy"])
+    fig = go.Figure()
+    for key, nm, col in [("ABC (fixed)", "Fixed layout", GREEN), ("Dynamic, moved by pickers", "Moving stock", RED)]:
+        vals = [st7.loc[(c, key), "mean_fulfil"] for c in (7, 10, 14)]
+        fig.add_trace(go.Bar(x=["7 pickers", "10 pickers", "14 pickers"], y=vals, name=nm, marker_color=col,
+                             text=[f"{v:.0f}" for v in vals], textposition="outside", cliponaxis=False))
+    target_line(fig)
+    chart(fig, 320, ytitle="seconds per order")
+    st.write(f"With 7 pickers, **{st7.loc[(7, 'ABC (fixed)'), 'late_pct']:.0f}%** of orders take over 3 minutes; "
+             f"with 10 pickers only **{st7.loc[(10, 'ABC (fixed)'), 'late_pct']:.1f}%** do.")
+
+    st.subheader("Pickers by the hour")
+    pl = csv("p2_e9_staffing_plan")
+    ps = csv("p2_e9_staffing_plan_summary").set_index("plan")
+    fig = go.Figure()
+    fig.add_trace(go.Bar(x=pl.block, y=pl.pickers_plan, name="Pickers by time of day", marker_color=GREEN,
+                         text=pl.pickers_plan, textposition="outside", cliponaxis=False))
+    fig.add_trace(go.Bar(x=pl.block, y=pl.pickers_flat, name="10 pickers all day", marker_color=GREY))
+    chart(fig, 320, ytitle="pickers on shift")
+    a, b = ps.loc["10 pickers all day"], ps.loc["Pickers by time of day"]
+    c1, c2 = st.columns(2)
+    c1.metric("Picker-hours a day", f"{b.picker_hours:.0f}", f"{(1 - b.picker_hours / a.picker_hours) * 100:.0f}% fewer than {a.picker_hours:.0f}",
+              delta_color="off", delta_arrow="off", border=True)
+    c2.metric("Orders over 3 minutes", f"{b.late_pct:.1f}%", f"down from {a.late_pct:.1f}%", delta_color="off", delta_arrow="off", border=True)
+
+    st.subheader("Does the model behave like the stores?")
+    v = csv("p2_validation").rename(columns={"check": "What we checked", "field": "What the stores said", "model": "What the model gives"})
+    st.table(v.set_index("What we checked"))
+    with st.expander("What the two stores told us"):
+        st.table(csv("p2_store_visits").set_index("topic"))
+    with st.expander("Rainy days and bigger baskets"):
+        st.table(csv("p2_e5_busy_days").round(1))
+        st.table(csv("p2_e8_basket_size").round(1))
+
 # ---------------------------------------------------------------- About the study
 with tab_about:
     st.markdown("**What we did**")
@@ -208,7 +275,9 @@ with tab_about:
         ("Target per order", "180 s"),
         ("Time to move one product", "30-60 s"),
     ], columns=["Setting", "Value"]).set_index("Setting"))
-    st.caption("Orders are simulated because no Indian dark-store order data is public. Every result can be regenerated exactly.")
+    st.caption("Phase 1 settings. Phase 2 uses 6,000 products, 20 aisles x 7 shelves, 3,000 orders a day, 24 hours, "
+               "10 pickers and 28 days (21 to learn, 7 to test), all taken from the two store visits. "
+               "Every result can be regenerated exactly.")
     with st.expander("Words used on this page"):
         st.markdown("- **Dark store**: a small warehouse closed to the public that only packs app orders.\n"
                     "- **Picker**: the worker who collects items for an order.\n"
