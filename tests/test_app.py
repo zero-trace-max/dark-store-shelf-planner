@@ -12,14 +12,7 @@ APP = str(ROOT / "streamlit_app.py")
 def test_app_renders():
     at = AppTest.from_file(APP, default_timeout=180).run()
     assert not at.exception, at.exception
-    assert len(at.tabs) == 6
-
-
-def test_try_it_yourself_controls():
-    at = AppTest.from_file(APP, default_timeout=180).run()
-    at.selectbox[0].select_index(0).run()
-    at.select_slider[0].set_value(3).run()
-    assert not at.exception, at.exception
+    assert len(at.tabs) == 5
 
 
 def test_simulator_reproduces_e1():

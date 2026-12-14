@@ -4,7 +4,7 @@ Final year project, RV College of Engineering, Bengaluru
 Centre of Excellence for Logistics and Supply Chain Management, Dept. of IEM.
 Raghav Mahawar (1RV23ME086) and Naman Manoj Jain (1RV23EC083). Mentor: Dr M N Vijaya Kumar.
 
-One page, six tabs. Simulation code lives in core/, cached data access in ui/data.py.
+One page, five tabs. Simulation code lives in core/, cached data access in ui/data.py.
 Phase 2 tables (results/p2_*.csv) come from phase2/run_phase2.py in the project code.
 """
 import numpy as np
@@ -68,8 +68,8 @@ st.markdown(
     f'because the same workers who pick orders have to do the moving. In Phase 2 we rebuilt the store from two '
     f'Bengaluru dark stores and got the same answer.</div>', unsafe_allow_html=True)
 
-tab_answer, tab_try, tab_why, tab_tough, tab_p2, tab_about = st.tabs(
-    ["The answer", "Try it yourself", "Why it happens", "Busy and rainy days", "Phase 2: real stores", "About the study"])
+tab_answer, tab_why, tab_tough, tab_p2, tab_about = st.tabs(
+    ["The answer", "Why it happens", "Busy and rainy days", "Phase 2: real stores", "About the study"])
 
 # ---------------------------------------------------------------- The answer
 with tab_answer:
@@ -94,39 +94,6 @@ with tab_answer:
     st.markdown("**In plain words:** think of a delivery-only kirana shop. Moving milk to the front in the morning and "
                 "chips to the front in the evening sounds smart, but the helper who moves the boxes is the same person "
                 "packing orders. The time lost moving boxes is more than the walking it saves.")
-
-# ---------------------------------------------------------------- Try it yourself
-with tab_try:
-    st.write("Pick a day and the number of pickers. The simulator replays every order of that day both ways and times each one.")
-    days = test_days()
-
-    def label(d):
-        info = day_info(d)
-        extra = " (rain)" if info["rain"] else (" (weekend)" if info["weekend"] else "")
-        return f"Day {d - days[0] + 1}{extra}"
-
-    c1, c2 = st.columns(2)
-    day = c1.selectbox("Test day", days, index=7, format_func=label)
-    pickers = c2.select_slider("Pickers on shift", options=[3, 4, 5, 6], value=4)
-
-    with st.spinner("Replaying every order..."):
-        a = simulate(day, "static_local_search", pickers)
-        b = simulate(day, "dynamic_forecast", pickers)
-    gap = (b["mean"] / a["mean"] - 1) * 100
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Fixed layout", f"{a['mean']:.0f} s", f"{a['breach'] * 100:.1f}% late", delta_color="off", delta_arrow="off", border=True)
-    c2.metric("Moving stock", f"{b['mean']:.0f} s", f"{b['breach'] * 100:.1f}% late", delta_color="off", delta_arrow="off", border=True)
-    c3.metric("Moving stock is", f"{abs(gap):.0f}% {'slower' if gap > 0 else 'faster'}",
-              f"{b['move_s'] / 60:.0f} min spent moving", delta_color="off", delta_arrow="off", border=True)
-
-    windows = ["5-7 am", "7-9 am", "9-11 am", "11-1 pm", "1-3 pm", "3-5 pm", "5-7 pm", "7-9 pm", "9-11 pm", "11-1 am", "1-2 am"]
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=windows, y=a["by_bucket"], name="Fixed layout", mode="lines+markers", line=dict(color=GREEN, width=3)))
-    fig.add_trace(go.Scatter(x=windows, y=b["by_bucket"], name="Moving stock", mode="lines+markers", line=dict(color=RED, width=3)))
-    target_line(fig)
-    chart(fig, 340, ytitle="seconds per order")
-    st.caption(f"{a['orders']} orders on this day. Each point is the average for that 2-hour window.")
 
 # ---------------------------------------------------------------- Why it happens
 with tab_why:
